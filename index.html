@@ -95,10 +95,14 @@
     .black-piece { color: #263a34; }
     .cell.selected { background: rgba(244, 205, 103, .35); }
     .cell.selected .disc { box-shadow: 0 0 0 3px #ffe18b, 0 4px 8px #70461e88; transform: translateY(-2px); }
-    .cell.legal { background: rgba(66, 139, 91, .35); box-shadow: inset 0 0 0 2px #43875c; }
-    .cell.legal.has-piece { box-shadow: inset 0 0 0 3px #b44f3e; background: rgba(179, 82, 58, .25); }
-    .cell.legal .disc { transform: scale(.91); }
-    .cell.legal:not(.has-piece)::after { width: 15px; height: 15px; z-index: 2; border-radius: 50%; background: #3e8055; box-shadow: 0 0 0 4px rgba(227, 238, 181, .35); }
+    .cell.legal { background: rgba(62, 148, 96, .5); box-shadow: inset 0 0 0 3px #5aad74, 0 0 12px rgba(126, 226, 154, .45); }
+    .cell.legal.has-piece { box-shadow: inset 0 0 0 3px #c85a43, 0 0 14px rgba(224, 108, 80, .5); background: rgba(186, 72, 50, .34); }
+    .cell.legal .disc { transform: scale(.9); }
+    .cell.legal:not(.has-piece)::after { width: 18px; height: 18px; z-index: 2; border-radius: 50%; background: #58b072; box-shadow: 0 0 0 5px rgba(214, 240, 198, .5); animation: legalPulse 1.1s ease-in-out infinite; }
+    .cell.legal.has-piece .disc { animation: targetPulse 1.1s ease-in-out infinite; }
+    @keyframes legalPulse { 50% { transform: scale(.58); box-shadow: 0 0 0 9px rgba(214, 240, 198, .14); } }
+    @keyframes targetPulse { 50% { box-shadow: 0 0 0 4px #c85a43, 0 5px 7px #71402a; } }
+    .landing-ring { position: fixed; z-index: 17; border: 2px solid #ffe6a8; border-radius: 50%; box-shadow: 0 0 16px #ffd98aaa, inset 0 0 10px #ffe6a866; pointer-events: none; }
     .cell.last { background-color: rgba(239, 210, 111, .2); }
     .board.animating .cell { cursor: wait; }
     .piece-roster { min-width: 0; padding: 9px 4px; border: 1px solid var(--line); border-radius: 10px; background: rgba(18, 54, 50, .82); text-align: center; }
@@ -115,7 +119,6 @@
     .roster-piece.dead::after { transform: rotate(-45deg); }
     .animation-layer { position: fixed; inset: 0; z-index: 15; overflow: hidden; contain: strict; pointer-events: none; }
     .motion-disc { position: fixed; z-index: 16; margin: 0; pointer-events: none; transition: none !important; }
-    .cannon-shell { position: fixed; z-index: 17; width: 15px; height: 15px; border: 2px solid #ffe0a0; border-radius: 50%; background: #b7462f; box-shadow: 0 0 8px 3px #ffc56e, -10px 0 8px #d77b45aa; pointer-events: none; }
     .damage-float { position: fixed; z-index: 18; color: #b62e25; font: 700 22px system-ui; text-shadow: 0 1px 2px #fff0c4, 0 0 7px #ffe09b; pointer-events: none; white-space: nowrap; }
     .action-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: min(100%, 342px); margin: 11px auto 0; }
     .action-bar .btn { padding: 9px 4px; font-size: 12px; }
@@ -268,9 +271,9 @@
     <div class="dialog rule-scroll">
       <h2 id="rulesTitle">暗棋玩法</h2>
       <div class="rule-section"><h3>目标与生命</h3><p>双方各有 60 点生命。棋子被吃时，其所属玩家扣除对应生命：将/帅 30、仕/士 10、象/相/车/马/炮 5、兵/卒 2。生命先归零的一方落败。</p></div>
-      <div class="rule-section"><h3>先手与行动</h3><p>玩家先手，第一次翻开的棋子颜色即为玩家阵营，电脑使用另一颜色。每回合可翻一个暗子，或移动一个已翻开的己方棋子。普通棋子只能横竖移动一格。</p></div>
-      <div class="rule-section"><h3>大小与吃子</h3><p class="rank">将 ＞ 仕 ＞ 象 ＞ 车 ＞ 马 ＞ 炮 ＞ 兵</p><p>高等级可吃低等级，同等级由攻击方吃掉对方。兵可以越级吃将，将不能吃兵。红黑双方的帅/将、仕/士、相/象、兵/卒分别同级。</p></div>
-      <div class="rule-section"><h3>炮的特殊规则</h3><p>炮不能普通移动，只能横竖隔且仅隔一个棋子攻击，并无视目标等级。炮可以攻击暗子，目标先公开身份再被移除。如果暗子是己方棋子，也会误伤并扣除自己的生命。</p></div>
+      <div class="rule-section"><h3>先手与行动</h3><p>玩家先手，第一次翻开的棋子颜色即为玩家阵营，电脑使用另一颜色。每回合可翻一个暗子，或移动一个已翻开的己方棋子。所有棋子都只能吃已翻开的对方棋子。</p></div>
+      <div class="rule-section"><h3>各棋子走法</h3><p>将/帅、仕/士、兵/卒：横竖走一格。<br>马：走“日”字，没有蹩马腿限制；无视等级，可吃任意已翻开的对方棋子。<br>象：每次斜走一格（2×2 四格的对角），无视等级，可吃任意已翻开的对方棋子。<br>车：横竖任意格数，不能越过棋子；被等级更高的棋子挡住时只能停在其前一格。<br>炮：可横竖走一格到空格；吃子须横竖隔且仅隔一个棋子，只能吃已翻开的对方棋子，并且无视等级。</p></div>
+      <div class="rule-section"><h3>大小与吃子</h3><p class="rank">将 ＞ 仕 ＞ 象 ＞ 车 ＞ 马 ＞ 炮 ＞ 兵</p><p>高等级可吃低等级，同等级由攻击方吃掉对方。兵可以越级吃将，将不能吃兵。炮、马、象无视等级，可吃任意已翻开的对方棋子。红黑双方的帅/将、仕/士、相/象、兵/卒分别同级。</p></div>
       <div class="rule-section"><h3>操作与终局</h3><p>点击己方明子后，绿色格子是可走位置，红圈目标是可以吃的棋子。棋盘两侧按兵种显示剩余与死亡数量，动作动画结束后完成结算。完全无合法行动的一方判负；连续 60 轮没有翻子或吃子则为和棋。对局不能悔棋。</p></div>
       <div class="rule-section"><h3>公平 AI 与保存</h3><p>电脑只能看到与你相同的公开信息，不会读取暗子身份。游戏自动保存未完成棋局与战绩，数据仅存在当前浏览器。</p></div>
       <div class="dialog-actions"><button class="btn primary" id="rulesCloseBtn" type="button">明白了</button></div>
@@ -295,32 +298,64 @@
     const MATERIAL = { J: 900, S: 520, X: 460, R: 480, M: 470, P: 510, B: 230 };
     const BLOOD = { J: 30, S: 10, X: 5, R: 5, M: 5, P: 5, B: 2 };
     const DIRS = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+    const HORSE = [[-2, -1], [-2, 1], [2, -1], [2, 1], [-1, -2], [1, -2], [-1, 2], [1, 2]];
+    const ELEPHANT = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
     const WIN = 100000000;
     let deadline = 0, nodes = 0, aiActor = 2, aiColor = 2;
 
     function inside(r, c) { return r >= 0 && r < 8 && c >= 0 && c < 4; }
     function actorColor(actor, humanColor) { return actor === 1 ? humanColor : 3 - humanColor; }
     function canEat(a, b) {
-      if (a === "P") return true;
+      if (a === "P" || a === "M" || a === "X") return true;
       if (a === "B") return b === "J" || b === "B";
       if (b === "B" && a === "J") return false;
       return RANK[a] >= RANK[b];
     }
     function generateActions(state, actor) {
       const board = state.board, color = actorColor(actor, state.playerColor), actions = [];
+      const push = (from, to) => actions.push({ kind: "move", from, to });
+      const canTake = (target, type) => target && target.faceUp && target.color !== color && canEat(type, target.type);
       for (let i = 0; i < 32; i++) {
         const p = board[i];
         if (p && !p.faceUp) actions.push({ kind: "flip", index: i });
         if (!p || !p.faceUp || p.color !== color) continue;
         const r = Math.floor(i / 4), c = i % 4;
-        if (p.type === "P") {
+        if (p.type === "M") {
+          for (const [dr, dc] of HORSE) {
+            const nr = r + dr, nc = c + dc;
+            if (!inside(nr, nc)) continue;
+            const to = nr * 4 + nc, target = board[to];
+            if (!target || canTake(target, "M")) push(i, to);
+          }
+        } else if (p.type === "X") {
+          for (const [dr, dc] of ELEPHANT) {
+            const nr = r + dr, nc = c + dc;
+            if (!inside(nr, nc)) continue;
+            const to = nr * 4 + nc, target = board[to];
+            if (!target || canTake(target, "X")) push(i, to);
+          }
+        } else if (p.type === "R") {
+          for (const [dr, dc] of DIRS) {
+            let nr = r + dr, nc = c + dc;
+            while (inside(nr, nc)) {
+              const to = nr * 4 + nc, target = board[to];
+              if (!target) { push(i, to); nr += dr; nc += dc; continue; }
+              if (canTake(target, "R")) push(i, to);
+              break;
+            }
+          }
+        } else if (p.type === "P") {
+          for (const [dr, dc] of DIRS) {
+            const nr = r + dr, nc = c + dc;
+            if (inside(nr, nc) && !board[nr * 4 + nc]) push(i, nr * 4 + nc);
+          }
           for (const [dr, dc] of DIRS) {
             let nr = r + dr, nc = c + dc, screen = false;
             while (inside(nr, nc)) {
               const to = nr * 4 + nc, target = board[to];
               if (!screen) { if (target) screen = true; }
               else if (target) {
-                if (!target.faceUp || target.color !== color) actions.push({ kind: "move", from: i, to });
+                if (target.faceUp && target.color !== color) push(i, to);
                 break;
               }
               nr += dr; nc += dc;
@@ -331,8 +366,7 @@
             const nr = r + dr, nc = c + dc;
             if (!inside(nr, nc)) continue;
             const to = nr * 4 + nc, target = board[to];
-            if (!target) actions.push({ kind: "move", from: i, to });
-            else if (target.faceUp && target.color !== color && canEat(p.type, target.type)) actions.push({ kind: "move", from: i, to });
+            if (!target || canTake(target, p.type)) push(i, to);
           }
         }
       }
@@ -448,7 +482,7 @@
       if (state.hp[1] <= 0 || state.hp[2] <= 0) return evaluate(state);
       if (state.quietPly >= 120) return 0;
       if (depth <= 0) return evaluate(state);
-      const actor = state.actor, actions = orderedActions(state, actor, depth >= 3 ? 10 : 12);
+      const actor = state.actor, actions = orderedActions(state, actor, depth >= 3 ? 9 : 11);
       if (!actions.length) return actor === aiActor ? -WIN : WIN;
       let best = actor === aiActor ? -Infinity : Infinity;
       for (const action of actions) {
@@ -465,11 +499,11 @@
     function chooseAction(state, timeLimit) {
       aiActor = state.actor; aiColor = actorColor(aiActor, state.playerColor);
       deadline = Date.now() + timeLimit; nodes = 0;
-      const root = orderedActions(state, aiActor, 22);
+      const root = orderedActions(state, aiActor, 18);
       if (!root.length) return null;
       let best = root[0], completedDepth = 0;
       try {
-        for (let depth = 1; depth <= 3; depth++) {
+        for (let depth = 1; depth <= 4; depth++) {
           let localBest = root[0], localScore = -Infinity;
           for (const action of root) {
             if (Date.now() >= deadline) throw new Error("AI_TIMEOUT");
@@ -502,6 +536,8 @@
       2: { J: "将", S: "士", X: "象", R: "车", M: "马", P: "砲", B: "卒" }
     };
     const DIRS = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+    const HORSE = [[-2, -1], [-2, 1], [2, -1], [2, 1], [-1, -2], [1, -2], [-1, 2], [1, 2]];
+    const ELEPHANT = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
     const SAVE_KEY = "anqi_saved_game_v1", STATS_KEY = "anqi_stats_v1";
     const $ = id => document.getElementById(id);
     let board = [], captured = [], history = [], hp = [0, 60, 60];
@@ -517,7 +553,7 @@
     function colorName(color) { return color === 1 ? "红方" : color === 2 ? "黑方" : "首翻定色"; }
     function actorName(actor) { return actor === 1 ? "玩家" : "电脑"; }
     function canEat(a, b) {
-      if (a === "P") return true;
+      if (a === "P" || a === "M" || a === "X") return true;
       if (a === "B") return b === "J" || b === "B";
       if (a === "J" && b === "B") return false;
       return RANK[a] >= RANK[b];
@@ -540,19 +576,49 @@
     }
     function generateLegalActions(boardState, actor, humanColor = playerColor) {
       const color = actorColor(actor, humanColor), actions = [];
+      const push = (from, to) => actions.push({ kind: "move", from, to });
+      const canTake = (target, type) => target && target.faceUp && target.color !== color && canEat(type, target.type);
       for (let i = 0; i < CELLS; i++) {
         const piece = boardState[i];
         if (piece && !piece.faceUp) actions.push({ kind: "flip", index: i });
         if (!piece || !piece.faceUp || piece.color !== color) continue;
         const r = Math.floor(i / COLS), c = i % COLS;
-        if (piece.type === "P") {
+        if (piece.type === "M") {
+          for (const [dr, dc] of HORSE) {
+            const nr = r + dr, nc = c + dc;
+            if (!inside(nr, nc)) continue;
+            const to = nr * COLS + nc, target = boardState[to];
+            if (!target || canTake(target, "M")) push(i, to);
+          }
+        } else if (piece.type === "X") {
+          for (const [dr, dc] of ELEPHANT) {
+            const nr = r + dr, nc = c + dc;
+            if (!inside(nr, nc)) continue;
+            const to = nr * COLS + nc, target = boardState[to];
+            if (!target || canTake(target, "X")) push(i, to);
+          }
+        } else if (piece.type === "R") {
+          for (const [dr, dc] of DIRS) {
+            let nr = r + dr, nc = c + dc;
+            while (inside(nr, nc)) {
+              const to = nr * COLS + nc, target = boardState[to];
+              if (!target) { push(i, to); nr += dr; nc += dc; continue; }
+              if (canTake(target, "R")) push(i, to);
+              break;
+            }
+          }
+        } else if (piece.type === "P") {
+          for (const [dr, dc] of DIRS) {
+            const nr = r + dr, nc = c + dc;
+            if (inside(nr, nc) && !boardState[nr * COLS + nc]) push(i, nr * COLS + nc);
+          }
           for (const [dr, dc] of DIRS) {
             let nr = r + dr, nc = c + dc, screen = false;
             while (inside(nr, nc)) {
               const to = nr * COLS + nc, target = boardState[to];
               if (!screen) { if (target) screen = true; }
               else if (target) {
-                if (!target.faceUp || target.color !== color) actions.push({ kind: "move", from: i, to });
+                if (target.faceUp && target.color !== color) push(i, to);
                 break;
               }
               nr += dr; nc += dc;
@@ -563,8 +629,7 @@
             const nr = r + dr, nc = c + dc;
             if (!inside(nr, nc)) continue;
             const to = nr * COLS + nc, target = boardState[to];
-            if (!target) actions.push({ kind: "move", from: i, to });
-            else if (target.faceUp && target.color !== color && canEat(piece.type, target.type)) actions.push({ kind: "move", from: i, to });
+            if (!target || canTake(target, piece.type)) push(i, to);
           }
         }
       }
@@ -617,10 +682,6 @@
       const size = rect.width * .88;
       return { left: rect.left + (rect.width - size) / 2, top: rect.top + (rect.height - size) / 2, width: size, height: size };
     }
-    function cellCenter(index) {
-      const cell = $("board").querySelector('[data-index="' + index + '"]'), rect = cell.getBoundingClientRect();
-      return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
-    }
     function setDiscFace(disc, piece) {
       if (!disc) return;
       disc.className = "disc face-up " + (piece.color === 1 ? "red-piece" : "black-piece");
@@ -634,8 +695,29 @@
       $("animationLayer").appendChild(ghost); return ghost;
     }
     function originalDisc(index) { return $("board").querySelector('[data-index="' + index + '"] .disc'); }
-    async function moveGhost(ghost, from, to, duration) {
-      await animateElement(ghost, [{ transform: "translate(0, 0)" }, { transform: "translate(" + (to.left - from.left) + "px, " + (to.top - from.top) + "px)" }], duration, "cubic-bezier(.2,.75,.25,1)");
+    async function slideGhost(piece, fromIndex, toIndex, duration) {
+      const from = discRect(fromIndex), to = discRect(toIndex), ghost = createGhost(piece, from), source = originalDisc(fromIndex);
+      if (source) source.style.visibility = "hidden";
+      await animateElement(ghost, [
+        { transform: "translate(0, 0)" },
+        { transform: "translate(" + (to.left - from.left) + "px, " + (to.top - from.top) + "px)" }
+      ], duration, "cubic-bezier(.2,.75,.25,1)");
+    }
+    function landingRing(index) {
+      const rect = discRect(index), ring = document.createElement("span"), size = rect.width + 10;
+      ring.className = "landing-ring";
+      Object.assign(ring.style, { left: rect.left - 5 + "px", top: rect.top - 5 + "px", width: size + "px", height: size + "px" });
+      $("animationLayer").appendChild(ring);
+      animateElement(ring, [{ transform: "scale(.5)", opacity: .95 }, { transform: "scale(1.32)", opacity: 0 }], 360, "ease-out")
+        .then(() => ring.remove()).catch(() => ring.remove());
+    }
+    function popDisc(index) {
+      const disc = originalDisc(index);
+      if (!disc || !disc.animate) return;
+      disc.animate([
+        { transform: "scale(1.07)" },
+        { transform: "scale(1)" }
+      ], { duration: 150, easing: "ease-out" });
     }
     function showDamage(rect, amount) {
       const label = document.createElement("div"); label.className = "damage-float"; label.textContent = "-" + amount;
@@ -652,39 +734,20 @@
       await animateElement(disc, [{ transform: "rotateY(-90deg) scale(1.08)" }, { transform: "rotateY(0) scale(1)" }], secondHalf, "ease-out");
     }
     async function animateCapture(action, context) {
-      const from = discRect(action.from), to = discRect(action.to), targetDisc = originalDisc(action.to);
-      if (context.attacker.type !== "P") {
-        const ghost = createGhost(context.attacker, from), source = originalDisc(action.from);
-        if (source) source.style.visibility = "hidden";
-        await moveGhost(ghost, from, to, 240);
-        await impactTarget(targetDisc);
-        showDamage(to, BLOOD[context.target.type]);
-        await animateElement(targetDisc, [{ opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "scale(.15) rotate(25deg)" }], 220, "ease-in");
-        await delay(40); return;
-      }
-      const start = cellCenter(action.from), end = cellCenter(action.to), shell = document.createElement("span");
-      shell.className = "cannon-shell"; shell.style.left = start.x - 7.5 + "px"; shell.style.top = start.y - 7.5 + "px";
-      $("animationLayer").appendChild(shell);
-      await animateElement(shell, [{ transform: "translate(0,0) scale(.7)", opacity: .5 }, { transform: "translate(" + (end.x - start.x) + "px," + (end.y - start.y) + "px) scale(1.2)", opacity: 1 }], 180, "ease-in");
-      shell.remove(); await impactTarget(targetDisc); showDamage(to, BLOOD[context.target.type]);
-      const targetSequence = (async () => {
-        if (!context.target.faceUp) await flipDisc(targetDisc, context.target, 60, 60);
-        await animateElement(targetDisc, [{ opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "scale(.12) rotate(28deg)" }], 160, "ease-in");
-      })();
-      const attackerSequence = (async () => {
-        await delay(100);
-        const ghost = createGhost(context.attacker, from), source = originalDisc(action.from);
-        if (source) source.style.visibility = "hidden";
-        await moveGhost(ghost, from, to, 220);
-      })();
-      await Promise.all([targetSequence, attackerSequence]);
+      const to = discRect(action.to), targetDisc = originalDisc(action.to);
+      await slideGhost(context.attacker, action.from, action.to, 240);
+      await impactTarget(targetDisc);
+      showDamage(to, BLOOD[context.target.type]);
+      landingRing(action.to);
+      await animateElement(targetDisc, [{ opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "scale(.15) rotate(25deg)" }], 180, "ease-in");
+      await delay(30);
     }
     async function animateAction(action, context) {
       if (action.kind === "flip") { await flipDisc(originalDisc(action.index), context.flipped); return; }
       if (!context.target) {
-        const from = discRect(action.from), to = discRect(action.to), ghost = createGhost(context.attacker, from), source = originalDisc(action.from);
-        if (source) source.style.visibility = "hidden";
-        await moveGhost(ghost, from, to, 250); return;
+        await slideGhost(context.attacker, action.from, action.to, 240);
+        landingRing(action.to);
+        return;
       }
       await animateCapture(action, context);
     }
@@ -697,7 +760,9 @@
         context.target = board[action.to] ? { ...board[action.to] } : null;
       }
       animating = true; animationKind = action.kind === "flip" ? "flip" : context.target ? "capture" : "move";
-      selected = -1; const token = ++animationId, duration = animationKind === "capture" ? 600 : animationKind === "flip" ? 300 : 250; render();
+      selected = -1; const token = ++animationId;
+      const duration = animationKind === "flip" ? 300 : animationKind === "capture" ? 560 : 280;
+      render();
       Promise.resolve().then(() => Promise.race([animateAction(action, context), delay(duration)])).catch(() => {}).then(() => {
         if (token !== animationId || !playing) return;
         commitAction(action, context);
@@ -736,6 +801,7 @@
       if (!generateLegalActions(board, currentActor).length) { finishGame(actor, "noMoves"); return; }
       if (quietPly >= 120) { finishGame(null, "quiet"); return; }
       saveGame(); render();
+      if (action.kind !== "flip") popDisc(action.to);
       if (currentActor === 2) requestAI();
     }
     function selectCell(index) {
@@ -792,7 +858,7 @@
       const finishAI = action => {
         if (settled) return; settled = true;
         stopAI();
-        const wait = Math.max(0, 420 - (Date.now() - started));
+        const wait = Math.max(0, 220 - (Date.now() - started));
         setTimeout(() => {
           if (!playing || currentActor !== 2 || requestGame !== gameId || requestRevision !== revision) return;
           thinking = false;
@@ -810,8 +876,8 @@
           else if (event.data.type === "error") finishAI(fallbackAIAction(publicState));
         };
         aiWorker.onerror = () => finishAI(fallbackAIAction(publicState));
-        aiWorker.postMessage({ state: publicState, timeLimit: 2600, gameId: requestGame, revision: requestRevision });
-        aiTimeout = setTimeout(() => finishAI(fallbackAIAction(publicState)), 6500);
+        aiWorker.postMessage({ state: publicState, timeLimit: 1500, gameId: requestGame, revision: requestRevision });
+        aiTimeout = setTimeout(() => finishAI(fallbackAIAction(publicState)), 4000);
       } catch (error) { finishAI(fallbackAIAction(publicState)); }
     }
     function fallbackAIAction(publicState) {
