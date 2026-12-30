@@ -1,4 +1,4 @@
-© 2026 小杰. All rights reserved.
+© 2026 3302132149(小杰). All rights reserved.
 # Game - 暗棋小游戏
 
 纯前端暗棋小游戏，单文件 HTML5 网页，无框架、无构建工具、无后端依赖，浏览器打开即玩。
