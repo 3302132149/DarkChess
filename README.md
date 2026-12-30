@@ -14,6 +14,7 @@
 
 🛠️ 技术栈
 | 层次 | 技术 |
+| --- | --- |
 | 结构 | HTML5，单文件 `index.html`，内嵌全部内容 |
 | 样式 | CSS3：Grid、Flex、媒体查询、渐变、自定义属性、@keyframes |
 | 逻辑 | 原生 JavaScript（ES6+） |
